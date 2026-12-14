@@ -1,12 +1,22 @@
 # 构建脚本
 
-本目录保存重新打包 `APKDB_v2.1.5_*.exe` 所需的脚本与 Shell 扩展补丁。
+本目录保存重新打包 APKDB 安装包所需的脚本与 Shell 扩展补丁。
 
-## 文件
+> 当前版本 v2.1.6 的打包入口是 `build_v216.py`（以 v2.1.5 已解包载荷为基础，
+> 叠加 platform-tools 37.0.3、`overrides/` 中的脚本与文档覆盖、语言包与更新日志更新，
+> 并使用 7-Zip 26.06 官方 LZMA SDK 中的 `7zSD.sfx` 作为安装外壳）。
+> 下方 `build_apkdb.py` 等为 v2.1.5 的首次打包脚本，保留供参考。
+> 各组件版本对应的上游地址见根目录 [README.md](../README.md) 的“组件”一节。
+
+
+## 文件（v2.1.5 / v2.1.6）
 
 | 文件 | 作用 |
 |---|---|
-| `build_apkdb.py` | 主构建脚本：从 v2.1.4 原始安装包出发，原位替换全部工具、打补丁、重新封装 7-Zip SFX |
+| `build_apkdb.py` | v2.1.5 主构建脚本：从 v2.1.4 原始安装包出发，原位替换全部工具、打补丁、重新封装 7-Zip SFX |
+| `build_v216.py` | v2.1.6 构建脚本：在 v2.1.5 载荷基础上更新 platform-tools、覆盖脚本/文档、用 7-Zip 26.06 官方 `7zSD.sfx` 生成安装包 |
+| `audit_payload.py` | 对载荷内批处理脚本做静态检查（编码、标签、跳转、行尾等） |
+| `overrides/` | v2.1.6 覆盖进安装包的脚本与说明文件 |
 | `fix_bats.py` | 批处理脚本修复（可重复执行，幂等） |
 | `to_utf8.py` | UTF-8 转换实验脚本，**已弃用**（见 SCRIPT-AUDIT.md"四之三"） |
 | `lint_bats.py` | 批处理静态检查：标签/跳转/括号/引号/编码/行尾 |
@@ -38,7 +48,7 @@ build_apkshellext/bin/Release/ApkShellext2.dll
 - `7z2606-x64.exe` / `7z2606-x32.exe` — 7-zip.org
 - `optipng-0.7.8.zip` — SourceForge（7.9.1 只有源码，无 Windows 二进制）
 - `wget-1.25.0-32.exe` — eternallybored.org/misc/wget
-- `magiskboot.exe` — deserthouse/magiskboot-build releases
+- `lzma2606.7z` — 7-Zip 26.06 LZMA SDK（其中 `bin/7zSD.sfx` 为安装器 SFX 模块，`build_v216.py` 使用 `dl/7zSD.sfx`）
 
 `stage/` 需要：`jadx/`（解压 jadx-1.5.7.zip）、`smali.jar`、`baksmali.jar`
 （由 `stage/smali_deps/` 里的 Google Maven 构件合并而成）。

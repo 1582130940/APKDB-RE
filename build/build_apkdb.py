@@ -177,14 +177,6 @@ say('[9] ApkShellext2-Plus 2.1.5 installed; legacy apkshellext.dll removed')
 shutil.rmtree(os.path.join(PAYLOAD, 'Tools', 'ApkTool333'), ignore_errors=True)
 say('[9b] legacy ApkTool333 installer removed from package')
 
-# ---------------------------------------------------------------- bootimg: magiskboot alongside legacy
-magi = os.path.join(DL, 'magiskboot.exe')
-if os.path.exists(magi) and os.path.getsize(magi) > 100000:
-    copy_file(magi, os.path.join(PAYLOAD, 'Tools', 'bootimg', 'magiskboot.exe'))
-    say('[10] magiskboot added')
-else:
-    say('[10] WARN magiskboot missing; legacy bootimg only')
-
 # ---------------------------------------------------------------- scripts
 sign_shim = r'''@echo off
 setlocal EnableExtensions
@@ -258,44 +250,6 @@ for fn in ('apkdb.cmd', 'apkdb_d.cmd', 'seesource.bat'):
     txt = txt.replace('Jadx 0.7.2', 'Jadx 1.5.7')
     write_text(fp, txt, enc2)
 say('[13a] old version labels updated')
-
-# bootimg menu: add magiskboot entries
-p = os.path.join(PAYLOAD, 'apkdb.cmd')
-text, enc = read_text(p)
-marker = 'ECHO.    [3] 自定义手动操作'
-if marker in text and 'magiskbootunpack' not in text:
-    text = text.replace(marker,
-        'ECHO.    [3] 自定义手动操作\r\n'
-        'ECHO.    [4] MagiskBoot 解包(现代 boot.img)\r\n'
-        'ECHO.    [5] MagiskBoot 打包(现代 boot.img)')
-    text = text.replace('if /i "%id%"=="3" goto bootimg3',
-        'if /i "%id%"=="3" goto bootimg3\r\n'
-        'if /i "%id%"=="4" goto magiskbootunpack\r\n'
-        'if /i "%id%"=="5" goto magiskbootrepack')
-    labels = r''':magiskbootunpack
-set "MB=%~dp0Tools\bootimg\magiskboot.exe"
-if not exist "%MB%" ECHO. 未找到 magiskboot.exe & pause>NUL & goto bootimg
-if /i exist boot.img ( "%MB%" unpack boot.img ) else if /i exist recovery.img ( "%MB%" unpack recovery.img ) else ECHO. 当前目录没有 boot.img / recovery.img
-ECHO.^>^>按任意键返回
-pause>NUL
-goto bootimg
-
-:magiskbootrepack
-set "MB=%~dp0Tools\bootimg\magiskboot.exe"
-if not exist "%MB%" ECHO. 未找到 magiskboot.exe & pause>NUL & goto bootimg
-if /i exist boot.img ( "%MB%" repack boot.img ) else if /i exist recovery.img ( "%MB%" repack recovery.img ) else ECHO. 当前目录没有 boot.img / recovery.img
-if /i exist new-boot.img ECHO. 已生成 new-boot.img
-if /i exist new-recovery.img ECHO. 已生成 new-recovery.img
-ECHO.^>^>按任意键返回
-pause>NUL
-goto bootimg
-
-'''
-    text = text.replace(':diyapktool\r\n', labels + ':diyapktool\r\n', 1)
-    write_text(p, text, enc)
-    say('[13] magiskboot menu added')
-else:
-    say('[13] WARN magiskboot menu not added (marker missing or already patched)')
 
 # install.bat: run cleanup first; never register legacy dll
 p = os.path.join(PAYLOAD, 'install.bat')
@@ -541,7 +495,6 @@ v2.1.5 重制版 2026.11.19
 *.升级，ApkShellext2-Plus（上游 kkguo/ApkShellext2 的增强分支，2.1.5.0）
 *.替换，ShakaApktool -> Apktool 3.0.3（上游 2017 年后停更）
 *.替换，signapk（仅 v1）-> apksigner（v1+v2+v3）
-*.替换，bootimg（2015）-> 新增 MagiskBoot 27.0，保留旧 bootimg 兼容老镜像
 *.删除，ApkTool333（apkinstaller 4.7 + 刷机精灵组件）、ShuameDaemon、AndroidAssistHelper
 *.删除，旧版 apkshellext.dll、Apktool 2.0~2.4 jar、旧 jadx 依赖
 *.新增，Tools\\cleanup.bat + cleanup.reg：覆盖安装/卸载时清理旧版本文件、注册表、右键菜单、Shell 扩展，无残留
